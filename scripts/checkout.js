@@ -57,7 +57,7 @@ function drawVortexLogo(c, cx, cy, scale = 1) {
     c.restore();
 }
 
-function downloadVortexPass({ name, college, events, totalFormatted }) {
+function downloadVortexPass({ name, college, events }) {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1920;
@@ -85,7 +85,7 @@ function downloadVortexPass({ name, college, events, totalFormatted }) {
     drawOrb(200, 320, 480, "rgba(189, 0, 255, 0.28)");
     drawOrb(900, 1520, 520, "rgba(0, 243, 255, 0.24)");
 
-    // 2. Glassmorphic Pass Frame
+    // 2. Glassmorphic Card Frame
     const cardX = 80;
     const cardY = 140;
     const cardW = 920;
@@ -108,11 +108,11 @@ function downloadVortexPass({ name, college, events, totalFormatted }) {
     // 3. Vortex Logo at Top (Transparent BG)
     drawVortexLogo(c, 540, 265, 1.08);
 
-    // 4. Header Text
+    // 4. Social Story Header
     c.textAlign = "center";
     c.fillStyle = "#00f3ff";
-    c.font = "700 28px Orbitron, sans-serif";
-    c.fillText("OFFICIAL PARTICIPANT PASS", 540, 405);
+    c.font = "700 30px Orbitron, sans-serif";
+    c.fillText("I'M HEADING TO", 540, 405);
 
     const titleGrad = c.createLinearGradient(280, 0, 800, 0);
     titleGrad.addColorStop(0, "#00f3ff");
@@ -149,10 +149,10 @@ function downloadVortexPass({ name, college, events, totalFormatted }) {
     const clippedCollege = college.length > 42 ? `${college.slice(0, 41)}…` : college;
     c.fillText(clippedCollege, 150, 778);
 
-    // 6. Registered Events List
+    // 6. Events Lineup
     c.fillStyle = "#00f3ff";
     c.font = "700 28px Orbitron, sans-serif";
-    c.fillText(`REGISTERED EVENTS (${events.length})`, 150, 868);
+    c.fillText(`MY EVENTS (${events.length})`, 150, 868);
 
     const maxVisible = 8;
     const shownEvents = events.slice(0, maxVisible);
@@ -182,12 +182,12 @@ function downloadVortexPass({ name, college, events, totalFormatted }) {
         c.fillText(`+ ${events.length - maxVisible} more event(s)`, 155, yCursor + 6);
     }
 
-    // 7. Bottom Ticket Footer (No UTR)
+    // 7. Bottom Footer (Registration Date + Disclaimer, No UTR/Amount)
     c.setLineDash([12, 10]);
     c.strokeStyle = "rgba(255,255,255,0.2)";
     c.beginPath();
-    c.moveTo(150, 1570);
-    c.lineTo(930, 1570);
+    c.moveTo(150, 1555);
+    c.lineTo(930, 1555);
     c.stroke();
     c.setLineDash([]);
 
@@ -197,20 +197,22 @@ function downloadVortexPass({ name, college, events, totalFormatted }) {
         year: "numeric"
     }).toUpperCase();
 
-    c.textAlign = "left";
-    c.fillStyle = "rgba(255,255,255,0.65)";
+    c.textAlign = "center";
+    c.fillStyle = "rgba(255,255,255,0.8)";
     c.font = "600 26px Orbitron, sans-serif";
-    c.fillText(`REGISTERED: ${regDate}`, 150, 1635);
+    c.fillText(`REGISTERED: ${regDate}  •  ICT MUMBAI`, 540, 1618);
 
     c.fillStyle = "#00f3ff";
-    c.textAlign = "center";
-    c.fillStyle = "rgba(255,255,255,0.65)";
     c.font = "600 26px Inter, sans-serif";
-    c.fillText("Share on your Story & tag @vortex_ict", 540, 1715);
+    c.fillText("Share on your Story & tag @vortex_ict", 540, 1676);
+
+    c.fillStyle = "rgba(255, 217, 61, 0.85)";
+    c.font = "700 21px Orbitron, sans-serif";
+    c.fillText("SOCIAL STORY CARD ONLY  •  NOT VALID FOR EVENT ENTRY", 540, 1736);
 
     const safeFile = name.replace(/[^a-zA-Z0-9]/g, "_") || "Participant";
     const link = document.createElement("a");
-    link.download = `Vortex14_Pass_${safeFile}.png`;
+    link.download = `Vortex14_Story_${safeFile}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
 }
@@ -1151,16 +1153,14 @@ if (checkoutForm) {
                                 <div class="vortex-ticket-row"><span>Saved File</span><strong>${customFileName}</strong></div>
                             </div>
                         `,
-                        secondaryBtnText: "Download Shareable Pass",
+                        secondaryBtnText: "Download Story Card (IG Story)",
                         onSecondaryClick: (btn) => {
                             downloadVortexPass({
                                 name: rawName,
                                 college: finalCollege,
-                                events: eventNames,
-                                totalFormatted: formatINR(billing.total),
-                                txnId: transactionId
+                                events: eventNames
                             });
-                            btn.innerHTML = '<i class="fa-solid fa-check"></i> Pass Downloaded!';
+                            btn.innerHTML = '<i class="fa-solid fa-check"></i> Story Card Downloaded!';
                         },
                         btnText: "Return to Home",
                         onConfirm: () => { window.location.href = "index.html"; }
