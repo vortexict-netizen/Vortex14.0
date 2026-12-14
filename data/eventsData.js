@@ -70,6 +70,7 @@ const eventsData = [
     desc: "Transforming scientific curiosity into published research",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "dwsim",

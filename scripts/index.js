@@ -198,7 +198,7 @@ const spawnFlyingParticle = (startX, startY, endX, endY, isRemoving = false) => 
 };
 
 // =========================================
-// 4. EVENT RENDERING (WITH NEW TAG & STRIKETHROUGH PRICE)
+// 4. EVENT RENDERING (WITH NEW TAG, CLOSED STATE & STRIKETHROUGH PRICE)
 // =========================================
 const renderCategory = (categoryId, containerId) => {
   const items = eventsData.filter((event) => event.cat === categoryId || event.category === categoryId);
@@ -266,40 +266,52 @@ const renderCategory = (categoryId, containerId) => {
     cartButton.className = "action-btn btn-cart";
     cartButton.setAttribute("data-event-id", item.id);
     cartButton.style.marginLeft = "10px";
-    cartButton.style.borderColor = "var(--primary-purple)";
 
-    const isAdded = cart.some((cItem) => cItem.id === item.id);
-    if (isAdded) {
-      cartButton.textContent = "Added";
-      cartButton.classList.add("added-to-cart");
-      cartButton.style.background = "var(--primary-purple)";
-      cartButton.style.color = "#fff";
-      cartButton.style.cursor = "default";
+    if (item.closed) {
+      cartButton.textContent = "Registration Closed";
+      cartButton.disabled = true;
+      cartButton.classList.add("reg-closed");
+      cartButton.style.borderColor = "#ff4757";
+      cartButton.style.background = "rgba(255, 71, 87, 0.12)";
+      cartButton.style.color = "#ff4757";
+      cartButton.style.cursor = "not-allowed";
+      cartButton.style.opacity = "0.85";
     } else {
-      cartButton.textContent = "Add to Cart";
-      cartButton.style.background = "transparent";
-      cartButton.style.color = "var(--primary-purple)";
-      cartButton.style.cursor = "pointer";
+      cartButton.style.borderColor = "var(--primary-purple)";
+
+      const isAdded = cart.some((cItem) => String(cItem.id) === String(item.id));
+      if (isAdded) {
+        cartButton.textContent = "Added";
+        cartButton.classList.add("added-to-cart");
+        cartButton.style.background = "var(--primary-purple)";
+        cartButton.style.color = "#fff";
+        cartButton.style.cursor = "default";
+      } else {
+        cartButton.textContent = "Add to Cart";
+        cartButton.style.background = "transparent";
+        cartButton.style.color = "var(--primary-purple)";
+        cartButton.style.cursor = "pointer";
+      }
+
+      cartButton.addEventListener("mouseenter", () => {
+        if (cartButton.classList.contains("added-to-cart")) return;
+        cartButton.style.background = "var(--primary-purple)";
+        cartButton.style.color = "#fff";
+        cartButton.style.boxShadow = "0 0 12px rgba(189, 0, 255, 0.4)";
+      });
+      cartButton.addEventListener("mouseleave", () => {
+        if (cartButton.classList.contains("added-to-cart")) return;
+        cartButton.style.background = "transparent";
+        cartButton.style.color = "var(--primary-purple)";
+        cartButton.style.boxShadow = "none";
+      });
+
+      cartButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (cartButton.classList.contains("added-to-cart")) return;
+        window.handleAddToCart(item.id, item.name, item.category || item.cat, e.currentTarget);
+      });
     }
-
-    cartButton.addEventListener("mouseenter", () => {
-      if (cartButton.classList.contains("added-to-cart")) return;
-      cartButton.style.background = "var(--primary-purple)";
-      cartButton.style.color = "#fff";
-      cartButton.style.boxShadow = "0 0 12px rgba(189, 0, 255, 0.4)";
-    });
-    cartButton.addEventListener("mouseleave", () => {
-      if (cartButton.classList.contains("added-to-cart")) return;
-      cartButton.style.background = "transparent";
-      cartButton.style.color = "var(--primary-purple)";
-      cartButton.style.boxShadow = "none";
-    });
-
-    cartButton.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (cartButton.classList.contains("added-to-cart")) return;
-      window.handleAddToCart(item.id, item.name, item.category || item.cat, e.currentTarget);
-    });
 
     const btnContainer = document.createElement("div");
     btnContainer.style.position = "relative";
@@ -325,17 +337,26 @@ try {
   cart = [];
 }
 
-cart = cart.map((item) => {
-  const eventRecord = eventsData.find((e) => e.id === item.id);
-  return {
-    ...item,
-    price: eventRecord ? parsePrice(eventRecord.price) : parsePrice(item.price),
-    originalPrice: eventRecord && eventRecord.originalPrice ? parsePrice(eventRecord.originalPrice) : 0
-  };
-});
+// Drop closed or removed events from any previously cached cart
+const prevCartLength = cart.length;
+cart = cart
+  .filter((item) => {
+    const eventRecord = eventsData.find((e) => e.id === item.id);
+    return eventRecord && !eventRecord.closed;
+  })
+  .map((item) => {
+    const eventRecord = eventsData.find((e) => e.id === item.id);
+    return {
+      ...item,
+      price: eventRecord ? parsePrice(eventRecord.price) : parsePrice(item.price),
+      originalPrice: eventRecord && eventRecord.originalPrice ? parsePrice(eventRecord.originalPrice) : 0
+    };
+  });
 
 let previousDiscountPercent = 0;
 const saveCart = () => { try { localStorage.setItem("vortex_cart", JSON.stringify(cart)); } catch (e) {} };
+if (cart.length !== prevCartLength) saveCart();
+
 const formatINR = (amount) => `₹${Number(amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 try {
@@ -362,10 +383,20 @@ const getCartBilling = () => {
     }
   });
 
+  // Dynamically count open bundle-eligible events per series
+  const openTotals = { general: 0, prodigy: 0, pharma: 0 };
+  eventsData.forEach((ev) => {
+    if (ev.closed || SR_IDP_IDS.includes(ev.id)) return;
+    const cat = ev.cat || ev.category;
+    if (Object.prototype.hasOwnProperty.call(openTotals, cat)) {
+      openTotals[cat]++;
+    }
+  });
+
   let completedSeries = 0;
-  if (counts.general === 5) completedSeries++;
-  if (counts.prodigy === 5) completedSeries++;
-  if (counts.pharma === 5) completedSeries++;
+  if (openTotals.general > 0 && counts.general === openTotals.general) completedSeries++;
+  if (openTotals.prodigy > 0 && counts.prodigy === openTotals.prodigy) completedSeries++;
+  if (openTotals.pharma > 0 && counts.pharma === openTotals.pharma) completedSeries++;
 
   let discountPercent = 0;
   let message = "Add more events to unlock series discounts!";
@@ -400,7 +431,7 @@ const getCartBilling = () => {
 
 const getEligibleEventsForBundle = (bundleKey) => {
   return eventsData.filter((event) => {
-    if (SR_IDP_IDS.includes(event.id)) return false;
+    if (event.closed || SR_IDP_IDS.includes(event.id)) return false;
     const cat = event.cat || event.category;
     return bundleKey === "all" ? ["general", "prodigy", "pharma"].includes(cat) : cat === bundleKey;
   });
@@ -418,7 +449,7 @@ const syncBundleButtons = () => {
   bundleButtons.forEach((btn) => {
     const key = btn.getAttribute("data-bundle");
     const targetEvents = getEligibleEventsForBundle(key);
-    const allInCart = targetEvents.length > 0 && targetEvents.every((ev) => cart.some((c) => c.id === ev.id));
+    const allInCart = targetEvents.length > 0 && targetEvents.every((ev) => cart.some((c) => String(c.id) === String(ev.id)));
 
     if (allInCart) {
       btn.classList.add("bundle-added");
@@ -439,7 +470,7 @@ bundleButtons.forEach((btn) => {
 
     let addedAny = false;
     targetEvents.forEach((ev) => {
-      if (!cart.some((c) => c.id === ev.id)) {
+      if (!cart.some((c) => String(c.id) === String(ev.id))) {
         cart.push({
           id: ev.id,
           name: ev.name,
@@ -453,7 +484,6 @@ bundleButtons.forEach((btn) => {
 
     if (addedAny) {
       saveCart();
-      updateCartUI();
       if (cartToggleBtn) {
         const btnRect = btn.getBoundingClientRect();
         const iconRect = cartToggleBtn.getBoundingClientRect();
@@ -466,6 +496,7 @@ bundleButtons.forEach((btn) => {
       }
     }
 
+    updateCartUI();
     cartSidebar?.classList.add("active");
   });
 });
@@ -572,8 +603,10 @@ const updateCartUI = () => {
 
   const allCartButtons = document.querySelectorAll(".btn-cart[data-event-id]");
   allCartButtons.forEach((btn) => {
-    const eventId = btn.getAttribute("data-event-id");
-    const isInCart = cart.some((cItem) => cItem.id === eventId);
+    if (btn.classList.contains("reg-closed")) return;
+
+    const eventId = String(btn.getAttribute("data-event-id"));
+    const isInCart = cart.some((cItem) => String(cItem.id) === eventId);
 
     if (isInCart) {
       btn.textContent = "Added";
@@ -593,10 +626,12 @@ const updateCartUI = () => {
 };
 
 window.handleAddToCart = (id, name, category, btnElement) => {
-  if (cart.some((item) => item.id === id)) return;
   const eventRecord = eventsData.find((e) => e.id === id);
-  const itemPrice = eventRecord ? parsePrice(eventRecord.price) : 0;
-  const itemOriginalPrice = eventRecord && eventRecord.originalPrice ? parsePrice(eventRecord.originalPrice) : 0;
+  if (!eventRecord || eventRecord.closed) return;
+  if (cart.some((item) => String(item.id) === String(id))) return;
+
+  const itemPrice = parsePrice(eventRecord.price);
+  const itemOriginalPrice = eventRecord.originalPrice ? parsePrice(eventRecord.originalPrice) : 0;
 
   cart.push({ id, name, category, price: itemPrice, originalPrice: itemOriginalPrice });
   saveCart();
@@ -637,7 +672,7 @@ window.handleRemoveFromCart = (id, removeBtnElement) => {
     );
   }
 
-  cart = cart.filter((item) => item.id !== id);
+  cart = cart.filter((item) => String(item.id) !== String(id));
   saveCart();
   updateCartUI();
 };
