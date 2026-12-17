@@ -14,6 +14,7 @@ const eventsData = [
     desc: "Design innovative, practical solutions to real problems society faces",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "ud",
