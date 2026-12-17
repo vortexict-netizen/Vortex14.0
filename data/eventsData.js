@@ -38,6 +38,7 @@ const eventsData = [
     desc: "Spark an idea in the audience with a crisp presentation",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "codathon",
