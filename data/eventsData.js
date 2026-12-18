@@ -6,6 +6,7 @@ const eventsData = [
     desc: "Craft bold, creative ad campaigns that sell an idea",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "sdp",
@@ -64,6 +65,7 @@ const eventsData = [
     desc: "Industry problem-solving contest for 1st and 2nd-year undergraduates",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "papyrus",
