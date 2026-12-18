@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certificates | Vortex 14.0</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Orbitron:wght@400;500;700;900&display=swap"
+    rel="stylesheet"  />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="./css/index.css?v=5" />
+    <link rel="stylesheet" href="./css/fx.css?v=2" />
+
+    <link rel="icon" type="image/x-icon" href="photos/favicon.ico" />
+
+    <style>
+      .cert-wrapper {
+        max-width: 780px;
+        width: 100%;
+        margin: 2.5rem auto 4rem;
+      }
+
+      .cert-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      .cert-title {
+        font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .cert-subtitle {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-bottom: 2rem;
+      }
+
+      .cert-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .cert-input,
+      .cert-select {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        background: var(--btn-wrapper-bg);
+        color: var(--text-main);
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.25s, box-shadow 0.25s;
+      }
+
+      .cert-input:focus,
+      .cert-select:focus {
+        border-color: var(--primary-cyan);
+        box-shadow: 0 0 12px rgba(0, 243, 255, 0.22);
+      }
+
+      .cert-select option {
+        background: var(--glass-bg);
+        color: var(--text-main);
+      }
+
+      .cert-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+        color: #fff;
+        font-family: "Orbitron", sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.8px;
+        cursor: pointer;
+        transition: opacity 0.25s, box-shadow 0.25s, transform 0.2s;
+      }
+
+      .cert-btn:hover:not(:disabled) {
+        opacity: 0.92;
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        transform: translateY(-1px);
+      }
+
+      .cert-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .cert-status {
+        min-height: 1.4em;
+        margin-top: 1.1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .cert-status.error { color: #ff4757; }
+      .cert-status.success { color: var(--success-green); }
+      .cert-status.info { color: var(--primary-cyan); }
+
+      .cert-preview-box {
+        display: none;
+        margin-top: 2rem;
+        padding-top: 1.75rem;
+        border-top: 1px dashed var(--glass-border);
+      }
+
+      .cert-preview-box.show {
+        display: block;
+      }
+
+      #certCanvas {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+
+      .cert-download-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        justify-content: center;
+        margin-top: 1.4rem;
+      }
+
+      .cert-dl-btn {
+        flex: 1 1 200px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.25s ease;
+      }
+
+      .cert-dl-png {
+        background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+        color: #fff;
+        border: none;
+      }
+
+      .cert-dl-png:hover {
+        opacity: 0.92;
+        box-shadow: 0 0 16px rgba(0, 243, 255, 0.35);
+      }
+
+      .cert-dl-pdf {
+        background: rgba(0, 243, 255, 0.1);
+        color: var(--primary-cyan);
+        border: 1.5px solid var(--primary-cyan);
+      }
+
+      .cert-dl-pdf:hover {
+        background: var(--primary-cyan);
+        color: #050507;
+      }
+
+      @media (max-width: 600px) {
+        .cert-card {
+          padding: 1.75rem 1.2rem;
+        }
+      }
+    </style>
+
+    <script src="./scripts/fx.js?v=2" defer></script>
+    <script src="/scripts/cookie-banner.js" defer></script>
+    <!-- jsPDF for 1-click PDF download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <a href="index.html" class="nav-logo">
+        <img src="photos/vortex_L.png" alt="Vortex 14.0" class="logo-light" />
+        <img src="photos/vortex_D.png" alt="Vortex 14.0" class="logo-dark" />
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#events">Events</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+        <li><a href="certificates.html" class="active">Certificates</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <div class="nav-controls">
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">
+          <i class="fa-solid fa-sun" id="themeIcon" aria-hidden="true"></i>
+        </button>
+        <button class="menu-btn" id="menuToggleBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="electrons-container">
+        <div class="electron e-1"></div>
+        <div class="electron e-2"></div>
+        <div class="electron e-3"></div>
+      </div>
+    </div>
+
+    <main class="main-container">
+      <section class="cert-wrapper">
+        <div class="cert-card">
+          <h1 class="font-heading cert-title">
+            <i class="fa-solid fa-graduation-cap gradient-text" aria-hidden="true"></i>
+            <span>Generate <span class="gradient-text">Certificate</span></span>
+          </h1>
+          <p class="cert-subtitle">
+            Enter your full name or registered email and select your certificate category.
+          </p>
+
+          <form id="certForm" class="cert-form">
+            <input
+              type="text"
+              id="certQuery"
+              class="cert-input"
+              placeholder="Enter your full name or registered email"
+              autocomplete="name"
+              required
+            />
+
+            <select id="certType" class="cert-select" required>
+              <option value="" disabled selected>Select Certificate Type</option>
+              <option value="workshop">Workshop</option>
+              <option value="core">Core Member</option>
+              <option value="winner">Winner</option>
+            </select>
+
+            <button type="submit" id="generateCertBtn" class="cert-btn">
+              Generate Certificate
+            </button>
+          </form>
+
+          <div id="certStatus" class="cert-status" role="status" aria-live="polite"></div>
+
+          <div id="certPreviewBox" class="cert-preview-box">
+            <canvas id="certCanvas" width="2000" height="1414"></canvas>
+
+            <div class="cert-download-actions">
+              <button type="button" id="downloadPngBtn" class="cert-dl-btn cert-dl-png">
+                <i class="fa-solid fa-image"></i> Download PNG
+              </button>
+              <button type="button" id="downloadPdfBtn" class="cert-dl-btn cert-dl-pdf">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-grid">
+        <div class="footer-col brand">
+          <h3>Vortex Events</h3>
+          <p>ICT Mumbai's Premier Chemical Engineering Fest</p>
+          <p style="margin-top: 1rem; font-size: 0.8rem">Theme : EquiNexus</p>
+        </div>
+        <div class="footer-col">
+          <h3>Quick Links</h3>
+          <a href="index.html#events">Events</a>
+          <a href="index.html#faq">FAQ</a>
+          <a href="about.html">About Us</a>
+          <a href="terms.html">Terms &amp; Conditions</a>
+        </div>
+        <div class="footer-col">
+          <h3>Contact</h3>
+          <p><i class="fa-regular fa-envelope" aria-hidden="true"></i> vortexsecretary.ta@ug.ictmumbai.edu.in</p>
+          <div class="contact-details">
+            <p style="font-weight: 600; color: var(--text-main); margin-bottom: 0.5rem;">Secretary Contact Details:</p>
+            <p><i class="fa-solid fa-phone" aria-hidden="true"></i> Kshitij Joshi: 9763172716</p>
+            <p><i class="fa-solid fa-phone" aria-hidden="true"></i> Rupak Humad: 9967952108</p>
+            <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ICT Mumbai, Matunga, Mumbai - 400019</p>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <div class="social-links">
+            <a href="https://www.instagram.com/vortex_ict?cplk=MXExc2M3ZTZqZWhlOA==" aria-label="Visit Vortex 14.0 on Instagram">
+              <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./scripts/certificates.js" defer></script>
+  </body>
+</html>
