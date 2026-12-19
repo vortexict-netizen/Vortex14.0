@@ -6,7 +6,6 @@ const eventsData = [
     desc: "Craft bold, creative ad campaigns that sell an idea",
     originalPrice: "100",
     price: "90",
-    closed: true,
   },
   {
     id: "sdp",
