@@ -6,7 +6,7 @@ const eventsData = [
     desc: "Craft bold, creative ad campaigns that sell an idea",
     originalPrice: "100",
     price: "90",
-    
+    closed: true,
   },
   {
     id: "sdp",
@@ -15,7 +15,7 @@ const eventsData = [
     desc: "Design innovative, practical solutions to real problems society faces",
     originalPrice: "100",
     price: "90",
-    
+    closed: true,
   },
   {
     id: "ud",
@@ -24,6 +24,7 @@ const eventsData = [
     desc: "Race across the city solving clues to crack the case",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "upbiz",
@@ -32,6 +33,7 @@ const eventsData = [
     desc: "Pitch and solve real business challenges as young entrepreneurs",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "ignite",
@@ -40,7 +42,7 @@ const eventsData = [
     desc: "Spark an idea in the audience with a crisp presentation",
     originalPrice: "100",
     price: "90",
-    
+    closed: true,
   },
   {
     id: "codathon",
@@ -49,6 +51,7 @@ const eventsData = [
     desc: "Stress-free problem solving focused on exploration and clever logic.",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "chemflow",
@@ -57,6 +60,7 @@ const eventsData = [
     desc: "High-stakes bidding meets chemical engineering strategy",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "jridp",
@@ -65,7 +69,7 @@ const eventsData = [
     desc: "Industry problem-solving contest for 1st and 2nd-year undergraduates",
     originalPrice: "100",
     price: "90",
-    
+    closed: true,
   },
   {
     id: "papyrus",
@@ -74,7 +78,7 @@ const eventsData = [
     desc: "Transforming scientific curiosity into published research",
     originalPrice: "100",
     price: "90",
-    
+    closed: true,
   },
   {
     id: "dwsim",
@@ -83,6 +87,7 @@ const eventsData = [
     desc: "Workshop + offline plant design and simulation challenge in DWSIM",
     price: "110",
     isNew: true,
+    closed: true,
   },
   {
     id: "sridp",
@@ -105,6 +110,7 @@ const eventsData = [
     desc: "Where Law Meets Pharma",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "cosmecure",
@@ -113,6 +119,7 @@ const eventsData = [
     desc: "Innovating Cosmetics Through Formulation",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "geneauction",
@@ -121,6 +128,7 @@ const eventsData = [
     desc: "Bio-Tech Bidding",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "blueprint",
@@ -129,6 +137,7 @@ const eventsData = [
     desc: "The industrial side of Pharmacy",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
   {
     id: "pharmquest",
@@ -137,6 +146,7 @@ const eventsData = [
     desc: "Challenge Your Pharmaceutical Knowledge",
     originalPrice: "100",
     price: "90",
+    closed: true,
   },
 ];
 
