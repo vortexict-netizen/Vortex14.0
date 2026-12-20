@@ -16,9 +16,9 @@
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" /></noscript>
 
     <!-- Base CSS files (cache-busted so mobile loads the latest layout) -->
-    <link rel="stylesheet" href="./css/index.css?v=4" />
-    <link rel="stylesheet" href="./css/checkout.css?v=4" />
-    <link rel="stylesheet" href="./css/fx.css" />
+    <link rel="stylesheet" href="./css/index.css?v=5" />
+    <link rel="stylesheet" href="./css/checkout.css?v=5" />
+    <link rel="stylesheet" href="./css/fx.css?v=2" />
 
     <style>
       /* Prevent horizontal overflow that forces mobile into desktop zoom */
@@ -44,34 +44,153 @@
         content: ""; position: absolute; top: -10px; right: 0; bottom: -10px; left: 0;
       }
 
-      /* Payment QR Styling */
-      .payment-qr-box {
-        background: var(--btn-wrapper-bg);
-        border: 1px solid var(--glass-border);
+      /* Closed Notice Banner in Form */
+      .reg-closed-banner {
+        background: rgba(255, 71, 87, 0.12);
+        border: 1px solid #ff4757;
         border-radius: 12px;
-        padding: 1.2rem;
-        margin: 1.5rem 0;
+        padding: 1rem 1.2rem;
+        margin: 1.25rem 0;
         text-align: center;
+        color: #ff4757;
       }
-      .payment-qr-box img {
-        max-width: 180px;
+      .reg-closed-banner h4 {
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+      }
+      .reg-closed-banner p {
+        font-size: 0.84rem;
+        color: var(--text-muted);
+      }
+
+      /* Disabled Submit Button Styling */
+      .submit-btn:disabled {
+        background: rgba(255, 71, 87, 0.14) !important;
+        border: 1px solid #ff4757 !important;
+        color: #ff4757 !important;
+        cursor: not-allowed !important;
+        opacity: 0.9;
+        box-shadow: none !important;
+      }
+
+      /* Registrations Closed Popup Modal */
+      .closed-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 5, 8, 0.82);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        z-index: 9999;
+        opacity: 1;
+        transition: opacity 0.25s ease;
+      }
+      .closed-modal-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .closed-modal-card {
         width: 100%;
+        max-width: 420px;
+        background: var(--glass-bg, #141419);
+        border: 1px solid rgba(255, 71, 87, 0.45);
+        border-radius: 20px;
+        padding: 2rem 1.6rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 71, 87, 0.2);
+      }
+      .closed-modal-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ff4757, var(--primary-purple));
+      }
+      .closed-modal-icon {
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        background: rgba(255, 71, 87, 0.14);
+        border: 1px solid rgba(255, 71, 87, 0.4);
+        color: #ff4757;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+      }
+      .closed-modal-card h2 {
+        font-size: 1.3rem;
+        color: #ff4757;
+        margin-bottom: 0.65rem;
+      }
+      .closed-modal-card p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        line-height: 1.55;
+        margin-bottom: 1.5rem;
+      }
+      .closed-modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .closed-modal-primary {
+        display: inline-block;
+        width: 100%;
+        padding: 13px;
         border-radius: 10px;
-        border: 2px solid var(--primary-cyan);
-        padding: 6px;
-        background: #fff;
-        margin: 0.8rem auto;
-        display: block;
+        background: linear-gradient(90deg, var(--primary-cyan), var(--primary-purple));
+        color: #fff;
+        text-decoration: none;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .closed-modal-secondary {
+        width: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        color: var(--text-muted);
+        font-family: "Inter", sans-serif;
+        font-size: 0.85rem;
+        cursor: pointer;
       }
     </style>
 
-    <script src="./scripts/fx.js" defer></script>
+    <script src="./scripts/fx.js?v=2" defer></script>
     <!-- Non-blocking reCAPTCHA load so it never freezes page render -->
     <script src="https://www.google.com/recaptcha/api.js?render=6LcIgeAtAAAAAJuakH7S9z9eNDTFvsW7ilxBkxYf" async defer></script>
     <!-- Clarity / Cookie Banner -->
     <script src="/scripts/cookie-banner.js" defer></script>
 </head>
 <body>
+
+    <!-- REGISTRATIONS CLOSED POPUP -->
+    <div class="closed-modal-overlay" id="regClosedModal" role="dialog" aria-modal="true" aria-labelledby="regClosedTitle">
+        <div class="closed-modal-card">
+            <div class="closed-modal-icon">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            </div>
+            <h2 class="font-heading" id="regClosedTitle">Registrations Closed</h2>
+            <p>
+                Online registrations for <strong>Vortex 14.0</strong> have officially closed. Please do not make any new UPI payments.
+            </p>
+            <div class="closed-modal-actions">
+                <a href="index.html" class="closed-modal-primary">Back to Home</a>
+                <button type="button" class="closed-modal-secondary" id="dismissClosedModalBtn">Close Notice</button>
+            </div>
+        </div>
+    </div>
 
     <nav class="navbar">
         <a href="index.html" class="nav-logo">
@@ -104,30 +223,35 @@
             <div class="checkout-form-section">
                 <h2 class="font-heading" style="margin-bottom: 1.5rem;">Participant <span class="gradient-text">Details</span></h2>
 
+                <div class="reg-closed-banner">
+                    <h4 class="font-heading"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Registrations Closed</h4>
+                    <p>Online registrations for Vortex 14.0 are no longer being accepted.</p>
+                </div>
+
                 <form id="checkoutForm">
                     <div class="form-group">
                         <label for="fullName">Full Name</label>
-                        <input type="text" id="fullName" class="form-control" placeholder="John Doe" minlength="7" required>
+                        <input type="text" id="fullName" class="form-control" placeholder="John Doe" minlength="7" disabled>
                     </div>
 
                     <div class="form-group">
                         <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" class="form-control" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxlength="10" required>
+                        <input type="tel" id="phone" class="form-control" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" maxlength="10" disabled>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email Address</label>
-                        <input type="email" id="email" class="form-control" placeholder="john@example.com" required>
+                        <input type="email" id="email" class="form-control" placeholder="john@example.com" disabled>
                     </div>
 
                     <div class="form-group">
                         <label for="collegeSelect">College Name</label>
-                        <input type="text" id="collegeSelect" name="collegeName" class="form-control" placeholder="Enter your college name..." minlength="7" required>
+                        <input type="text" id="collegeSelect" name="collegeName" class="form-control" placeholder="Enter your college name..." minlength="7" disabled>
                     </div>
 
                     <div class="form-group">
                         <label for="yearSelect">Year of Study</label>
-                        <select id="yearSelect" class="form-control form-select" required>
+                        <select id="yearSelect" class="form-control form-select" disabled>
                             <option value="" disabled selected>Select your year...</option>
                             <option value="First Year (FY)">First Year (FY)</option>
                             <option value="Second Year (SY)">Second Year (SY)</option>
@@ -140,33 +264,25 @@
 
                     <div class="form-group">
                         <label for="collegeId">College ID / Roll Number</label>
-                        <input type="text" id="collegeId" class="form-control" placeholder="e.g., 21CE1005" required>
+                        <input type="text" id="collegeId" class="form-control" placeholder="e.g., 21CE1005" disabled>
                     </div>
 
                     <!-- Optional Campus Ambassador / Referral Code -->
                     <div class="form-group">
                         <label for="referralCode">Campus Ambassador / Referral Code <span style="opacity: 0.7;">(Optional)</span></label>
-                        <input type="text" id="referralCode" class="form-control" placeholder="e.g., VORTEX-CA07" maxlength="32" style="text-transform: uppercase;">
-                    </div>
-
-                    <div class="payment-qr-box">
-                        <h4 class="font-heading" style="font-size: 0.95rem; color: var(--primary-cyan);">Scan & Pay Total Amount</h4>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
-                            Pay the exact <strong>Total Payable</strong> shown in your Order Summary via any UPI app.
-                        </p>
-                        <img src="photos/payment_qr.webp" alt="UPI Payment QR Code" onerror="this.style.display='none'" />
+                        <input type="text" id="referralCode" class="form-control" placeholder="e.g., VORTEX-CA07" maxlength="32" style="text-transform: uppercase;" disabled>
                     </div>
 
                     <div class="form-group">
                         <label for="transactionId">UPI Transaction ID / 12-Digit UTR Number</label>
-                        <input type="text" id="transactionId" class="form-control" placeholder="e.g., 432189654123" minlength="6" required>
+                        <input type="text" id="transactionId" class="form-control" placeholder="e.g., 432189654123" minlength="6" disabled>
                     </div>
 
-                    <div class="form-group">
+                    <div class="form-group" style="opacity: 0.5; pointer-events: none;">
                         <div class="hoop-upload-header">
                             <label for="paymentProof" style="margin: 0;">Upload Payment Proof (Image / PDF, Max 3MB)</label>
                             <div class="hoop-header-actions">
-                                <button type="button" class="hoop-change-btn" id="hoopChangeBtn">Change File</button>
+                                <button type="button" class="hoop-change-btn" id="hoopChangeBtn" disabled>Change File</button>
                                 <span class="hoop-badge" id="hoopUploadBadge">Uploaded 0</span>
                             </div>
                         </div>
@@ -196,27 +312,27 @@
                             </div>
 
                             <div class="hoop-idle-prompt" id="hoopIdlePrompt">
-                                <i class="fa-solid fa-arrow-up-from-bracket hoop-upload-icon"></i>
-                                <div class="hoop-title">Click or drop payment proof here</div>
-                                <div class="hoop-sub">Select your file, then pull &amp; shoot into the hoop!</div>
+                                <i class="fa-solid fa-lock hoop-upload-icon"></i>
+                                <div class="hoop-title">Uploads Disabled</div>
+                                <div class="hoop-sub">Registrations for Vortex 14.0 are closed.</div>
                             </div>
 
-                            <div class="hoop-aim-hint" id="hoopAimHint">Pull the receipt card down &amp; release to shoot!</div>
+                            <div class="hoop-aim-hint" id="hoopAimHint">Registrations closed</div>
                         </div>
 
-                        <input type="file" id="paymentProof" class="hoop-hidden-input" accept="image/png, image/jpeg, image/jpg, image/webp, application/pdf">
+                        <input type="file" id="paymentProof" class="hoop-hidden-input" accept="image/png, image/jpeg, image/jpg, image/webp, application/pdf" disabled>
 
                         <div id="fileUploadName" class="file-upload-name"></div>
                     </div>
 
                     <div style="margin: 20px 0; display: flex; gap: 10px; align-items: flex-start;">
-                        <input type="checkbox" id="termsConsent" name="termsConsent" required style="margin-top: 4px; flex-shrink: 0;">
+                        <input type="checkbox" id="termsConsent" name="termsConsent" disabled style="margin-top: 4px; flex-shrink: 0;">
                         <label for="termsConsent" style="font-size: 0.9rem; color: #aaa; line-height: 1.4;">
-                            I agree to the <a href="terms.html" target="_blank" style="color: var(--primary-cyan);">Terms & Conditions</a> and consent to Vortex 14.0 collecting my details for registration, event updates, and certificate generation.
+                            I agree to the <a href="terms.html" target="_blank" style="color: var(--primary-cyan);">Terms &amp; Conditions</a> and consent to Vortex 14.0 collecting my details for registration, event updates, and certificate generation.
                         </label>
                     </div>
 
-                    <button type="submit" class="submit-btn" id="proceedBtn">Submit Registration</button>
+                    <button type="submit" class="submit-btn" id="proceedBtn" disabled>Registrations Closed</button>
                 </form>
             </div>
 
@@ -244,6 +360,22 @@
         </div>
     </main>
 
-    <script type="module" src="./scripts/checkout.js?v=4"></script>
+    <script>
+      // Handle closed notice popup & block any form submit attempt
+      const closedModal = document.getElementById("regClosedModal");
+      const dismissBtn = document.getElementById("dismissClosedModalBtn");
+
+      dismissBtn?.addEventListener("click", () => {
+        closedModal?.classList.add("hidden");
+      });
+
+      document.getElementById("checkoutForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closedModal?.classList.remove("hidden");
+      }, true);
+    </script>
+
+    <script type="module" src="./scripts/checkout.js?v=5"></script>
 </body>
 </html>
