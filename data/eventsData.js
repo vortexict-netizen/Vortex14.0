@@ -44,6 +44,20 @@ const eventsData = [
     price: "90",
     closed: true,
   },
+    {
+    id: "sridp",
+    name: "Sr. IDP",
+    cat: "prodigy",
+    desc: "Advanced competition solving real-world problems set by industry leaders.",
+    price: "800",
+  },
+  {
+    id: "sridpmultistatements",
+    name: "Sr. IDP (multiple statements)",
+    cat: "prodigy",
+    desc: "Advanced competition solving real-world problems set by industry leaders.",
+    price: "1600",
+  },
   {
     id: "codathon",
     name: "Codathon",
@@ -88,20 +102,6 @@ const eventsData = [
     price: "110",
     isNew: true,
     closed: true,
-  },
-  {
-    id: "sridp",
-    name: "Sr. IDP",
-    cat: "prodigy",
-    desc: "Advanced competition solving real-world problems set by industry leaders.",
-    price: "800",
-  },
-  {
-    id: "sridpmultistatements",
-    name: "Sr. IDP (multiple statements)",
-    cat: "prodigy",
-    desc: "Advanced competition solving real-world problems set by industry leaders.",
-    price: "1600",
   },
   {
     id: "mootcourt",

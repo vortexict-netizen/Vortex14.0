@@ -453,3 +453,35 @@ label[for="termsConsent"] a {
     position: relative;
     z-index: 2;
 }
+/* ===== TACTILE BUTTON PRESS-IN ANIMATION ===== */
+.submit-btn,
+.hoop-change-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.submit-btn {
+    transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s, box-shadow 0.2s;
+}
+
+.hoop-change-btn {
+    transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s, color 0.25s, box-shadow 0.2s;
+}
+
+.submit-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.4), 0 0 8px rgba(0, 243, 255, 0.25);
+    transition-duration: 0.08s;
+}
+
+.hoop-change-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.94);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    transition-duration: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .submit-btn:active,
+    .hoop-change-btn:active {
+        transform: none;
+    }
+}

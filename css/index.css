@@ -777,3 +777,71 @@ footer { background: var(--footer-bg); border-top: 1px solid var(--glass-border)
 .marquee-container:hover .marquee-text {
     animation-play-state: paused;
 }
+/* ===== TACTILE BUTTON PRESS-IN ANIMATION ===== */
+.action-btn,
+.checkout-btn,
+.bundle-add-btn,
+.vortex-modal-btn,
+.vortex-modal-secondary-btn,
+.icon-btn,
+.close-cart,
+.remove-item,
+.menu-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.checkout-btn {
+    transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s, box-shadow 0.2s;
+}
+
+.vortex-modal-btn {
+    transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s, box-shadow 0.2s;
+}
+
+.vortex-modal-secondary-btn {
+    transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s, color 0.25s, box-shadow 0.2s;
+}
+
+.close-cart {
+    transition: transform 0.15s ease, color 0.3s;
+}
+
+/* Pill & card buttons (Info, Add to Cart, Bundles) */
+.action-btn:active:not(:disabled):not(.reg-closed):not(.added-to-cart),
+.bundle-add-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.95);
+    box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.38);
+    transition-duration: 0.08s;
+}
+
+/* Full-width buttons (Checkout, Modal actions) */
+.checkout-btn:active:not(:disabled),
+.vortex-modal-btn:active:not(:disabled),
+.vortex-modal-secondary-btn:active:not(:disabled) {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.4), 0 0 8px rgba(0, 243, 255, 0.22);
+    transition-duration: 0.08s;
+}
+
+/* Small icon buttons (Theme, Cart, Close, Trash, Hamburger) */
+.icon-btn:active:not(:disabled),
+.close-cart:active:not(:disabled),
+.remove-item:active:not(:disabled),
+.menu-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.88);
+    transition-duration: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-btn:active,
+    .bundle-add-btn:active,
+    .checkout-btn:active,
+    .vortex-modal-btn:active,
+    .vortex-modal-secondary-btn:active,
+    .icon-btn:active,
+    .close-cart:active,
+    .remove-item:active,
+    .menu-btn:active {
+        transform: none;
+    }
+}
